@@ -1,0 +1,57 @@
+<section class="pagina">
+  <h2>Cursos</h2>
+
+  <div *ngIf="mensagemErro" class="alerta-erro">{{ mensagemErro }}</div>
+
+  <form [formGroup]="formulario" (ngSubmit)="salvar()" class="formulario">
+    <h3>{{ editandoId ? 'Editar curso' : 'Novo curso' }}</h3>
+
+    <div class="campo">
+      <label>Nome</label>
+      <input type="text" formControlName="nome" placeholder="Nome do curso" />
+    </div>
+
+    <div class="campo">
+      <label>Código</label>
+      <input type="text" formControlName="codigo" placeholder="Ex: CC" />
+    </div>
+
+    <div class="campo">
+      <label>Carga horária</label>
+      <input type="number" formControlName="cargaHoraria" min="1" />
+    </div>
+
+    <div class="acoes">
+      <button type="submit">{{ editandoId ? 'Salvar alterações' : 'Cadastrar' }}</button>
+      <button type="button" *ngIf="editandoId" (click)="cancelarEdicao()">Cancelar</button>
+    </div>
+  </form>
+
+  <p *ngIf="carregando">Carregando...</p>
+
+  <table *ngIf="!carregando" class="tabela">
+    <thead>
+      <tr>
+        <th>Nome</th>
+        <th>Código</th>
+        <th>Carga horária</th>
+        <th>Ações</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let curso of cursos">
+        <td>{{ curso.nome }}</td>
+        <td>{{ curso.codigo }}</td>
+        <td>{{ curso.cargaHoraria }}h</td>
+        <td>
+          <button (click)="editar(curso)">Editar</button>
+          <button (click)="excluir(curso)">Excluir</button>
+        </td>
+      </tr>
+      <tr *ngIf="cursos.length === 0">
+        <td colspan="4">Nenhum curso cadastrado ainda.</td>
+      </tr>
+    </tbody>
+  </table>
+</section>
+

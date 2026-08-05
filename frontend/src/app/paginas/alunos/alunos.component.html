@@ -1,0 +1,64 @@
+<section class="pagina">
+  <h2>Alunos</h2>
+
+  <div *ngIf="mensagemErro" class="alerta-erro">{{ mensagemErro }}</div>
+
+  <form [formGroup]="formulario" (ngSubmit)="salvar()" class="formulario">
+    <h3>{{ editandoId ? 'Editar aluno' : 'Novo aluno' }}</h3>
+
+    <div class="campo">
+      <label>Nome</label>
+      <input type="text" formControlName="nome" placeholder="Nome completo" />
+    </div>
+
+    <div class="campo">
+      <label>Email</label>
+      <input type="email" formControlName="email" placeholder="email@exemplo.com" />
+    </div>
+
+    <div class="campo">
+      <label>CPF</label>
+      <input type="text" formControlName="cpf" placeholder="Somente numeros" />
+    </div>
+
+    <div class="campo">
+      <label>Data de nascimento</label>
+      <input type="date" formControlName="dataNascimento" />
+    </div>
+
+    <div class="acoes">
+      <button type="submit">{{ editandoId ? 'Salvar alterações' : 'Cadastrar' }}</button>
+      <button type="button" *ngIf="editandoId" (click)="cancelarEdicao()">Cancelar</button>
+    </div>
+  </form>
+
+  <p *ngIf="carregando">Carregando...</p>
+
+  <table *ngIf="!carregando" class="tabela">
+    <thead>
+      <tr>
+        <th>Nome</th>
+        <th>Email</th>
+        <th>CPF</th>
+        <th>Nascimento</th>
+        <th>Ações</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let aluno of alunos">
+        <td>{{ aluno.nome }}</td>
+        <td>{{ aluno.email }}</td>
+        <td>{{ aluno.cpf }}</td>
+        <td>{{ aluno.dataNascimento }}</td>
+        <td>
+          <button (click)="editar(aluno)">Editar</button>
+          <button (click)="excluir(aluno)">Excluir</button>
+        </td>
+      </tr>
+      <tr *ngIf="alunos.length === 0">
+        <td colspan="5">Nenhum aluno cadastrado ainda.</td>
+      </tr>
+    </tbody>
+  </table>
+</section>
+

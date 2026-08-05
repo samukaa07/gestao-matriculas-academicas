@@ -1,0 +1,73 @@
+<section class="pagina">
+  <h2>Turmas</h2>
+
+  <div *ngIf="mensagemErro" class="alerta-erro">{{ mensagemErro }}</div>
+
+  <form [formGroup]="formulario" (ngSubmit)="salvar()" class="formulario">
+    <h3>{{ editandoId ? 'Editar turma' : 'Nova turma' }}</h3>
+
+    <div class="campo">
+      <label>Codigo</label>
+      <input type="text" formControlName="codigo" placeholder="Ex: BD1-2026A" />
+    </div>
+
+    <div class="campo">
+      <label>Semestre</label>
+      <input type="text" formControlName="semestre" placeholder="Ex: 2026.1" />
+    </div>
+
+    <div class="campo">
+      <label>Capacidade maxima</label>
+      <input type="number" formControlName="capacidadeMaxima" min="1" />
+    </div>
+
+    <div class="campo">
+      <label>Disciplina</label>
+      <select formControlName="disciplinaId">
+        <option [ngValue]="null" disabled>Selecione uma disciplina</option>
+        <option *ngFor="let disciplina of disciplinas" [ngValue]="disciplina.id">{{ disciplina.nome }}</option>
+      </select>
+    </div>
+
+    <div class="acoes">
+      <button type="submit">{{ editandoId ? 'Salvar alterações' : 'Cadastrar' }}</button>
+      <button type="button" *ngIf="editandoId" (click)="cancelarEdicao()">Cancelar</button>
+    </div>
+  </form>
+
+  <p *ngIf="carregando">Carregando...</p>
+
+  <table *ngIf="!carregando" class="tabela">
+    <thead>
+      <tr>
+        <th>Código</th>
+        <th>Semestre</th>
+        <th>Disciplina</th>
+        <th>Vagas</th>
+        <th>Status</th>
+        <th>Ações</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let turma of turmas">
+        <td>{{ turma.codigo }}</td>
+        <td>{{ turma.semestre }}</td>
+        <td>{{ turma.nomeDisciplina }}</td>
+        <td>{{ turma.vagasOcupadas }} / {{ turma.capacidadeMaxima }}</td>
+        <td>
+          <span class="tag" [class.tag-aberta]="turma.status === 'ABERTA'"
+                [class.tag-encerrada]="turma.status !== 'ABERTA'">{{ turma.status }}</span>
+        </td>
+        <td>
+          <button (click)="editar(turma)">Editar</button>
+          <button *ngIf="turma.status === 'ABERTA'" (click)="encerrar(turma)">Encerrar</button>
+          <button (click)="excluir(turma)">Excluir</button>
+        </td>
+      </tr>
+      <tr *ngIf="turmas.length === 0">
+        <td colspan="6">Nenhuma turma cadastrada ainda.</td>
+      </tr>
+    </tbody>
+  </table>
+</section>
+

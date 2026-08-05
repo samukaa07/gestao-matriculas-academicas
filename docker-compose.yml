@@ -1,0 +1,48 @@
+services:
+  banco-de-dados:
+    image: postgres:16-alpine
+    container_name: matriculas-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: matriculas_db
+      POSTGRES_USER: matriculas_user
+      POSTGRES_PASSWORD: matriculas_pass
+    ports:
+      - "5432:5432"
+    volumes:
+      - matriculas_dados:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U matriculas_user -d matriculas_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build: .
+    container_name: matriculas-api
+    restart: unless-stopped
+    depends_on:
+      banco-de-dados:
+        condition: service_healthy
+    environment:
+      DB_HOST: banco-de-dados
+      DB_PORT: 5432
+      DB_NAME: matriculas_db
+      DB_USER: matriculas_user
+      DB_PASSWORD: matriculas_pass
+    ports:
+      - "8080:8080"
+
+  frontend:
+    build: ./frontend
+    container_name: matriculas-frontend
+    restart: unless-stopped
+    depends_on:
+      - api
+    ports:
+      - "4200:80"
+
+volumes:
+  matriculas_dados:
+
+

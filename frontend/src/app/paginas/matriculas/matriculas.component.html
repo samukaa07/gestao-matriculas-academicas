@@ -1,0 +1,86 @@
+<section class="pagina">
+  <h2>Matriculas</h2>
+
+  <div *ngIf="mensagemErro" class="alerta-erro">{{ mensagemErro }}</div>
+  <div *ngIf="mensagemSucesso" class="alerta-sucesso">{{ mensagemSucesso }}</div>
+
+  <form [formGroup]="formulario" (ngSubmit)="matricular()" class="formulario">
+    <h3>Nova matricula</h3>
+
+    <div class="campo">
+      <label>Aluno</label>
+      <select formControlName="alunoId">
+        <option [ngValue]="null" disabled>Selecione um aluno</option>
+        <option *ngFor="let aluno of alunos" [ngValue]="aluno.id">{{ aluno.nome }}</option>
+      </select>
+    </div>
+
+    <div class="campo">
+      <label>Turma</label>
+      <select formControlName="turmaId">
+        <option [ngValue]="null" disabled>Selecione uma turma</option>
+        <option *ngFor="let turma of turmas" [ngValue]="turma.id">
+          {{ turma.codigo }} - {{ turma.nomeDisciplina }} ({{ turma.vagasOcupadas }}/{{ turma.capacidadeMaxima }})
+        </option>
+      </select>
+    </div>
+
+    <div class="acoes">
+      <button type="submit">Matricular</button>
+    </div>
+  </form>
+
+  <div class="filtros">
+    <h3>Filtrar consultas</h3>
+    <div class="campo">
+      <label>Por aluno</label>
+      <select [(ngModel)]="filtroAlunoId" [ngModelOptions]="{ standalone: true }" (change)="aplicarFiltroPorAluno()">
+        <option [ngValue]="null">Todos</option>
+        <option *ngFor="let aluno of alunos" [ngValue]="aluno.id">{{ aluno.nome }}</option>
+      </select>
+    </div>
+    <div class="campo">
+      <label>Por turma</label>
+      <select [(ngModel)]="filtroTurmaId" [ngModelOptions]="{ standalone: true }" (change)="aplicarFiltroPorTurma()">
+        <option [ngValue]="null">Todas</option>
+        <option *ngFor="let turma of turmas" [ngValue]="turma.id">{{ turma.codigo }}</option>
+      </select>
+    </div>
+    <button type="button" (click)="limparFiltros()">Limpar filtros</button>
+  </div>
+
+  <p *ngIf="carregando">Carregando...</p>
+
+  <table *ngIf="!carregando" class="tabela">
+    <thead>
+      <tr>
+        <th>Aluno</th>
+        <th>Turma</th>
+        <th>Status</th>
+        <th>Data</th>
+        <th>Ações</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let matricula of matriculas">
+        <td>{{ matricula.nomeAluno }}</td>
+        <td>{{ matricula.codigoTurma }}</td>
+        <td>
+          <span class="tag"
+                [class.tag-pendente]="matricula.status === 'PENDENTE'"
+                [class.tag-aberta]="matricula.status === 'CONFIRMADA'"
+                [class.tag-encerrada]="matricula.status === 'CANCELADA'">{{ matricula.status }}</span>
+        </td>
+        <td>{{ matricula.dataMatricula | date: 'dd/MM/yyyy HH:mm' }}</td>
+        <td>
+          <button *ngIf="matricula.status === 'PENDENTE'" (click)="confirmar(matricula)">Confirmar</button>
+          <button *ngIf="matricula.status !== 'CANCELADA'" (click)="cancelar(matricula)">Cancelar</button>
+        </td>
+      </tr>
+      <tr *ngIf="matriculas.length === 0">
+        <td colspan="5">Nenhuma matrícula encontrada.</td>
+      </tr>
+    </tbody>
+  </table>
+</section>
+

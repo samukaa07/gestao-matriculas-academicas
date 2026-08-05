@@ -1,0 +1,67 @@
+<section class="pagina">
+  <h2>Disciplinas</h2>
+
+  <div *ngIf="mensagemErro" class="alerta-erro">{{ mensagemErro }}</div>
+
+  <form [formGroup]="formulario" (ngSubmit)="salvar()" class="formulario">
+    <h3>{{ editandoId ? 'Editar disciplina' : 'Nova disciplina' }}</h3>
+
+    <div class="campo">
+      <label>Nome</label>
+      <input type="text" formControlName="nome" placeholder="Nome da disciplina" />
+    </div>
+
+    <div class="campo">
+      <label>Codigo</label>
+      <input type="text" formControlName="codigo" placeholder="Ex: BD1" />
+    </div>
+
+    <div class="campo">
+      <label>Carga horaria</label>
+      <input type="number" formControlName="cargaHoraria" min="1" />
+    </div>
+
+    <div class="campo">
+      <label>Curso</label>
+      <select formControlName="cursoId">
+        <option [ngValue]="null" disabled>Selecione um curso</option>
+        <option *ngFor="let curso of cursos" [ngValue]="curso.id">{{ curso.nome }}</option>
+      </select>
+    </div>
+
+    <div class="acoes">
+      <button type="submit">{{ editandoId ? 'Salvar alterações' : 'Cadastrar' }}</button>
+      <button type="button" *ngIf="editandoId" (click)="cancelarEdicao()">Cancelar</button>
+    </div>
+  </form>
+
+  <p *ngIf="carregando">Carregando...</p>
+
+  <table *ngIf="!carregando" class="tabela">
+    <thead>
+      <tr>
+        <th>Nome</th>
+        <th>Código</th>
+        <th>Carga horária</th>
+        <th>Curso</th>
+        <th>Ações</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let disciplina of disciplinas">
+        <td>{{ disciplina.nome }}</td>
+        <td>{{ disciplina.codigo }}</td>
+        <td>{{ disciplina.cargaHoraria }}h</td>
+        <td>{{ disciplina.nomeCurso }}</td>
+        <td>
+          <button (click)="editar(disciplina)">Editar</button>
+          <button (click)="excluir(disciplina)">Excluir</button>
+        </td>
+      </tr>
+      <tr *ngIf="disciplinas.length === 0">
+        <td colspan="5">Nenhuma disciplina cadastrada ainda.</td>
+      </tr>
+    </tbody>
+  </table>
+</section>
+
